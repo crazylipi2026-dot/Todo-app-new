@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>today. — Your Mindful Todo</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header" role="banner">
+    <div class="header-inner">
+      <div class="header-brand">
+        <h1 class="brand-title">today<span class="brand-dot">.</span></h1>
+        <p class="brand-sub" id="dateDisplay"></p>
+      </div>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search tasks…"
+          aria-label="Search tasks"
+          autocomplete="off"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main" role="main">
+
+    <!-- Progress Tracker -->
+    <section class="progress-section" aria-label="Task progress">
+      <div class="progress-stats">
+        <div class="stat">
+          <span class="stat-num" id="statTotal">0</span>
+          <span class="stat-label">Total</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="statDone">0</span>
+          <span class="stat-label">Done</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="statLeft">0</span>
+          <span class="stat-label">Left</span>
+        </div>
+        <div class="stat stat-pct">
+          <span class="stat-num" id="statPct">0%</span>
+          <span class="stat-label">Complete</span>
+        </div>
+      </div>
+      <div class="progress-bar-wrap" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Completion progress">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </section>
+
+    <!-- Add Task Form -->
+    <section class="add-task-section" aria-label="Add new task">
+      <div class="form-card" id="addTaskForm">
+        <div class="form-row">
+          <div class="emoji-wrap">
+            <button type="button" class="emoji-btn" id="emojiToggle" aria-label="Pick emoji" title="Pick emoji">
+              <span id="selectedEmoji">✨</span>
+            </button>
+            <div class="emoji-picker" id="emojiPicker" role="dialog" aria-label="Emoji picker" hidden>
+              <div class="emoji-grid" id="emojiGrid"></div>
+            </div>
+          </div>
+          <input
+            type="text"
+            id="taskTitle"
+            class="task-title-input"
+            placeholder="What needs doing?"
+            aria-label="Task title"
+            autocomplete="off"
+            maxlength="100"
+          />
+          <button type="button" class="add-btn" id="addTaskBtn" aria-label="Add task">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Expandable Options (shown after clicking +) -->
+        <div class="form-options" id="formOptions">
+          <textarea
+            id="taskDesc"
+            class="task-desc-input"
+            placeholder="Description (optional)…"
+            aria-label="Task description"
+            rows="2"
+          ></textarea>
+
+          <div class="form-meta">
+            <div class="meta-group">
+              <label for="taskPriority" class="meta-label">Priority</label>
+              <select id="taskPriority" class="meta-select" aria-label="Task priority">
+                <option value="medium">⚡ Medium</option>
+                <option value="high">🔴 High</option>
+                <option value="low">🟢 Low</option>
+              </select>
+            </div>
+            <div class="meta-group">
+              <label for="taskDeadline" class="meta-label">Deadline</label>
+              <input type="datetime-local" id="taskDeadline" class="meta-input" aria-label="Task deadline"/>
+            </div>
+            <div class="meta-group">
+              <label for="taskRepeat" class="meta-label">Repeat</label>
+              <select id="taskRepeat" class="meta-select" aria-label="Task repetition">
+                <option value="none">None</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" id="cancelBtn" aria-label="Cancel">Cancel</button>
+            <button type="button" class="btn-save" id="saveTaskBtn" aria-label="Save task">Save Task</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter Tabs -->
+    <nav class="filter-tabs" aria-label="Filter tasks">
+      <button class="tab active" data-filter="all" aria-pressed="true">All</button>
+      <button class="tab" data-filter="active" aria-pressed="false">Active</button>
+      <button class="tab" data-filter="completed" aria-pressed="false">Done</button>
+      <button class="tab-clear" id="clearDoneBtn" aria-label="Clear completed tasks">clear done</button>
+    </nav>
+
+    <!-- Task List -->
+    <section class="task-list-section" aria-label="Task list">
+      <ul class="task-list" id="taskList" role="list"></ul>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" hidden aria-live="polite">
+        <div class="empty-icon">🌿</div>
+        <p class="empty-title">All clear. Breathe.</p>
+        <p class="empty-sub">Add a task above to get started.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== EDIT MODAL ===== -->
+  <div class="modal-overlay" id="editModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal-card">
+      <h2 id="modalHeading" class="modal-heading">Edit Task</h2>
+      <div class="form-row">
+        <div class="emoji-wrap">
+          <button type="button" class="emoji-btn" id="editEmojiToggle" aria-label="Pick emoji">
+            <span id="editSelectedEmoji">✨</span>
+          </button>
+          <div class="emoji-picker" id="editEmojiPicker" role="dialog" aria-label="Emoji picker" hidden>
+            <div class="emoji-grid" id="editEmojiGrid"></div>
+          </div>
+        </div>
+        <input type="text" id="editTitle" class="task-title-input" aria-label="Edit task title" maxlength="100"/>
+      </div>
+      <textarea id="editDesc" class="task-desc-input" rows="3" aria-label="Edit task description"></textarea>
+      <div class="form-meta">
+        <div class="meta-group">
+          <label for="editPriority" class="meta-label">Priority</label>
+          <select id="editPriority" class="meta-select" aria-label="Edit task priority">
+            <option value="medium">⚡ Medium</option>
+            <option value="high">🔴 High</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+        <div class="meta-group">
+          <label for="editDeadline" class="meta-label">Deadline</label>
+          <input type="datetime-local" id="editDeadline" class="meta-input" aria-label="Edit task deadline"/>
+        </div>
+        <div class="meta-group">
+          <label for="editRepeat" class="meta-label">Repeat</label>
+          <select id="editRepeat" class="meta-select" aria-label="Edit task repetition">
+            <option value="none">None</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" id="editCancelBtn" aria-label="Cancel edit">Cancel</button>
+        <button type="button" class="btn-save" id="editSaveBtn" aria-label="Save changes">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DELETE CONFIRM MODAL ===== -->
+  <div class="modal-overlay" id="deleteModal" hidden role="dialog" aria-modal="true" aria-labelledby="deleteHeading">
+    <div class="modal-card modal-card--sm">
+      <h2 id="deleteHeading" class="modal-heading">Delete Task?</h2>
+      <p class="modal-text">This action cannot be undone.</p>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" id="deleteCancelBtn" aria-label="Cancel delete">Keep it</button>
+        <button type="button" class="btn-delete" id="deleteConfirmBtn" aria-label="Confirm delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <p>Saved locally. Inspired by simplicity.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
